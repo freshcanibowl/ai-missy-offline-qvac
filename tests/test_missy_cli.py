@@ -4,6 +4,7 @@ The bridge must expose only read-only status/reminders, timezone-validated
 reminder writes, and abstaining food lookups — never a direct fluid-log path.
 """
 import json
+import os
 import subprocess
 import sys
 import tempfile
@@ -16,14 +17,14 @@ CLI = ROOT / "missy_cli.py"
 
 
 def run_cli(*args, db=None):
-    env = {"PYTHONPATH": str(ROOT), "PATH": __import__("os").environ["PATH"]}
+    env = {"PYTHONPATH": str(ROOT), "PATH": os.environ["PATH"]}
     if sys.platform == "win32":
-        env["SystemRoot"] = __import__("os").environ.get("SystemRoot", "")
+        env["SystemRoot"] = os.environ.get("SystemRoot", "")
     if db:
         env["MISSY_DB_PATH"] = str(db)
     else:
         # Use a throwaway DB by default so tests never touch the demo DB.
-        env["MISSY_DB_PATH"] = str(tempfile.mkdtemp() + "cli_test.sqlite3")
+        env["MISSY_DB_PATH"] = str(Path(tempfile.mkdtemp()) / "cli_test.sqlite3")
     proc = subprocess.run(
         [sys.executable, str(CLI), *args],
         capture_output=True, text=True, timeout=60, env=env, cwd=str(ROOT),
@@ -53,7 +54,7 @@ class CliStatusTests(unittest.TestCase):
 
 class CliReminderTests(unittest.TestCase):
     def test_add_and_list_reminder(self):
-        db = tempfile.mkdtemp() + "shared.sqlite3"
+        db = Path(tempfile.mkdtemp()) / "shared.sqlite3"
         due = (datetime.now(timezone.utc) + timedelta(hours=2)).isoformat()
         out = parse(run_cli("add-reminder", "--title", "Drink water", "--due-at", due, db=db))
         self.assertTrue(out["id"])
@@ -85,12 +86,9 @@ class CliReminderTests(unittest.TestCase):
 
 class CliBoundaryTests(unittest.TestCase):
     def test_no_fluid_log_subcommand_exists(self):
-        proc = run_cli("--help")
-        self.assertNotIn("log", proc.stdout.lower().split("positional")[0] if "positional" in proc.stdout else proc.stdout.replace("positional arguments", "positional"))
-        # The decisive check: no subcommand accepts a volume.
         for bad in ("log", "log-fluid", "record", "confirm", "parse"):
-            proc2 = run_cli(bad)
-            self.assertNotEqual(proc2.returncode, 0, f"{bad} must not be a valid subcommand")
+            proc = run_cli(bad)
+            self.assertNotEqual(proc.returncode, 0, f"{bad} must not be a valid subcommand")
 
 
 if __name__ == "__main__":

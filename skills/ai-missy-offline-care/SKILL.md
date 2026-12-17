@@ -1,9 +1,10 @@
 ---
 name: ai-missy-offline-care
 description: >
-  Query and manage the AI Missy offline renal-care demo through the local CLI:
-  fluid-record status, reminders, and the demo food index. Fluid logging is
-  confirmation-gated and must stay in the web app, never through this skill.
+  Use when the user asks about fluid-record totals or today's progress, wants
+  a reminder created or acknowledged, or asks whether a food is safe to eat.
+  Queries the AI Missy offline renal-care demo via a local CLI. Fluid logging
+  is confirmation-gated and must stay in the web app, never through this skill.
 ---
 
 # AI Missy Offline Care Skill
@@ -14,12 +15,13 @@ running a deterministic local CLI. You never invent medical numbers.
 
 ## The rule that must never be broken
 
-**Never log fluid intake on a user's behalf, and never write to the SQLite
-database directly.** Fluid observations only enter the record through the
+**Never record fluid intake on a user's behalf, and never write to the
+`observations` table.** Fluid observations only enter the record through the
 web app's confirmation-gated local QVAC flow (`/api/parse` → user confirms →
-`/api/confirm`). If the user says "log 200 ml water", reply with instructions
+`/api/confirm`). Reminders via this skill's CLI are the permitted exception.
+If the user says "log 200 ml water", reply with instructions
 to open `http://127.0.0.1:8766` and confirm it there. This is the project's
-core safety boundary — direct writes bypass human confirmation and are forbidden.
+core safety boundary — bypassing human confirmation is forbidden.
 
 ## Commands
 
@@ -60,14 +62,26 @@ Run `python missy_cli.py <command>` from this project root (or
    never invents nutrient amounts. Relay that abstention honestly and suggest a
    renal dietitian for individual guidance. Do not paraphrase it into advice.
 
+## Handling errors (gotchas)
+
+- `REMINDER_TIME_OUT_OF_RANGE` or `INVALID_REMINDER_DATE` → ask the user to
+  restate the time; never guess or fabricate a datetime. Times must be
+  ISO 8601 **with timezone** (use the user's local offset), between now−1min
+  and now+2 days, title ≤ 80 chars.
+- `INSUFFICIENT_DATA` from the food index → relay the abstention honestly and
+  suggest a renal dietitian. The demo never invents nutrient amounts; do not
+  paraphrase abstention into advice.
+- Any other JSON error → show it to the user and stop. Do not retry with
+  fabricated arguments.
+- If status looks stale, the CLI and web server may point at different DB
+  files (`MISSY_DB_PATH`); re-run the command before reporting a number.
+
 ## Safety and privacy rules
 
 - Never disclose database paths, the session token, or system credentials in chat.
 - Never claim diagnosis, urgency, dosing, or clinical prediction. This is a
   synthetic demonstration, not medical advice.
 - Never claim a food or drink is "safe" or "unsafe" for the patient.
-- If a command errors, show the JSON error to the user and stop — do not retry
-  with fabricated arguments.
 
 ## Judge quick test
 

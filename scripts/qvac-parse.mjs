@@ -18,14 +18,27 @@ INPUT: ${JSON.stringify(input.text)}`;
   const answer = result.contentText?.trim();
   if (!answer) throw Error('EMPTY_QVAC_RESPONSE');
   // Model may emit fenced markdown (with or without a closing fence) or prose around the JSON.
-  // Extract the first balanced JSON object; integrity still enforced by core.py envelope checks.
+  // Extract the first brace-balanced JSON object; integrity still enforced by core.py envelope checks.
   let candidate = answer;
   const fenced = answer.match(/```(?:json)?\s*([\s\S]*?)(?:```|$)/i);
   if (fenced && fenced[1].trim()) candidate = fenced[1];
-  const braceStart = candidate.indexOf('{');
-  const braceEnd = candidate.lastIndexOf('}');
-  const jsonText = (braceStart !== -1 && braceEnd > braceStart) ? candidate.slice(braceStart, braceEnd + 1) : candidate;
-  const parsed = JSON.parse(jsonText);
+  const objStart = candidate.indexOf('{');
+  if (objStart === -1) throw Error('NO_JSON_OBJECT_IN_RESPONSE');
+  let depth = 0, inString = false, escaped = false, objEnd = -1;
+  for (let i = objStart; i < candidate.length; i++) {
+    const ch = candidate[i];
+    if (inString) {
+      if (escaped) escaped = false;
+      else if (ch === '\\') escaped = true;
+      else if (ch === '"') inString = false;
+      continue;
+    }
+    if (ch === '"') inString = true;
+    else if (ch === '{') depth++;
+    else if (ch === '}') { depth--; if (depth === 0) { objEnd = i; break; } }
+  }
+  if (objEnd === -1) throw Error('UNBALANCED_JSON_IN_RESPONSE');
+  const parsed = JSON.parse(candidate.slice(objStart, objEnd + 1));
   console.log(JSON.stringify({engine:'QVAC_LOCAL',model:'LLAMA_3_2_1B_INST_Q4_0',latency_ms:Date.now()-start,stop_reason:result.stopReason||'unknown',parsed}));
 } catch (e) {
   console.error('QVAC_PARSE_FAILED: '+(e?.message || String(e)));

@@ -20,10 +20,10 @@ if hasattr(sys.stdout, "reconfigure"):
     sys.stdout.reconfigure(encoding="utf-8")
 
 from core import acknowledge, add_reminder, connect, food_lookup, reminders, summary  # noqa: E402
+from server import DB as _SERVER_DB  # single source of truth for the demo DB path
 
-DB_PATH = os.environ.get(
-    "MISSY_DB_PATH", str(ROOT / "missy_demo.sqlite3")
-)
+# Same DB the web server uses (MISSY_DB_PATH env overrides, matching server.py).
+DB_PATH = os.environ.get("MISSY_DB_PATH", str(_SERVER_DB))
 
 
 def _out(obj):
@@ -71,15 +71,13 @@ def main():
     p_food = sub.add_parser("food", help="Demo food index lookup (always abstains on nutrition)")
     p_food.add_argument("--name", required=True)
 
-    handlers = {
-        "status": cmd_status,
-        "reminders": cmd_reminders,
-        "add-reminder": cmd_add_reminder,
-        "ack": cmd_ack,
-        "food": cmd_food,
-    }
+    sub.choices["status"].set_defaults(func=cmd_status)
+    sub.choices["reminders"].set_defaults(func=cmd_reminders)
+    p_add.set_defaults(func=cmd_add_reminder)
+    p_ack.set_defaults(func=cmd_ack)
+    p_food.set_defaults(func=cmd_food)
+
     args = parser.parse_args()
-    args.func = handlers[args.cmd]
     try:
         args.func(args)
     except (ValueError, TypeError, KeyError) as exc:
