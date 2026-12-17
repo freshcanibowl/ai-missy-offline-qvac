@@ -1,13 +1,13 @@
 {
   "schema": "ai-missy-build08-code-audit/1",
-  "generated_utc": "2026-10-30T12:37:01.055077+00:00",
+  "generated_utc": "2026-12-17T06:02:01.498585+00:00",
   "code_gate": "PASS",
   "ship_gate": "NO_GO_UNTIL_WINDOWS_QVAC_EVIDENCE_AND_PUBLIC_SUBMISSION",
   "missing_files": [],
   "tests": {
     "status": "PASS",
     "exit_code": 0,
-    "tail": "red while calling deallocator <function _TemporaryFileCloser.__del__ at 0x000001F08C420D50>:\nTraceback (most recent call last):\n  File \"C:\\Python314\\Lib\\tempfile.py\", line 484, in __del__\n    _warnings.warn(self.warn_message, ResourceWarning)\nResourceWarning: Implicitly cleaning up <HTTPError 422: 'Unprocessable Content'>\nException ignored while calling deallocator <function _TemporaryFileCloser.__del__ at 0x000001F08C420D50>:\nTraceback (most recent call last):\n  File \"C:\\Python314\\Lib\\tempfile.py\", line 484, in __del__\n    _warnings.warn(self.warn_message, ResourceWarning)\nResourceWarning: Implicitly cleaning up <HTTPError 404: 'Not Found'>\nException ignored while calling deallocator <function _TemporaryFileCloser.__del__ at 0x000001F08C420D50>:\nTraceback (most recent call last):\n  File \"C:\\Python314\\Lib\\tempfile.py\", line 484, in __del__\n    _warnings.warn(self.warn_message, ResourceWarning)\nResourceWarning: Implicitly cleaning up <HTTPError 403: 'Forbidden'>\nException ignored while calling deallocator <function _TemporaryFileCloser.__del__ at 0x000001F08C420D50>:\nTraceback (most recent call last):\n  File \"C:\\Python314\\Lib\\tempfile.py\", line 484, in __del__\n    _warnings.warn(self.warn_message, ResourceWarning)\nResourceWarning: Implicitly cleaning up <HTTPError 403: 'Forbidden'>\n----------------------------------------------------------------------\nRan 74 tests in 4.589s\n\nOK\n"
+    "tail": "red while calling deallocator <function _TemporaryFileCloser.__del__ at 0x00000206FD14CB40>:\nTraceback (most recent call last):\n  File \"C:\\Python314\\Lib\\tempfile.py\", line 484, in __del__\n    _warnings.warn(self.warn_message, ResourceWarning)\nResourceWarning: Implicitly cleaning up <HTTPError 422: 'Unprocessable Content'>\nException ignored while calling deallocator <function _TemporaryFileCloser.__del__ at 0x00000206FD14CB40>:\nTraceback (most recent call last):\n  File \"C:\\Python314\\Lib\\tempfile.py\", line 484, in __del__\n    _warnings.warn(self.warn_message, ResourceWarning)\nResourceWarning: Implicitly cleaning up <HTTPError 404: 'Not Found'>\nException ignored while calling deallocator <function _TemporaryFileCloser.__del__ at 0x00000206FD14CB40>:\nTraceback (most recent call last):\n  File \"C:\\Python314\\Lib\\tempfile.py\", line 484, in __del__\n    _warnings.warn(self.warn_message, ResourceWarning)\nResourceWarning: Implicitly cleaning up <HTTPError 403: 'Forbidden'>\nException ignored while calling deallocator <function _TemporaryFileCloser.__del__ at 0x00000206FD14CB40>:\nTraceback (most recent call last):\n  File \"C:\\Python314\\Lib\\tempfile.py\", line 484, in __del__\n    _warnings.warn(self.warn_message, ResourceWarning)\nResourceWarning: Implicitly cleaning up <HTTPError 403: 'Forbidden'>\n----------------------------------------------------------------------\nRan 83 tests in 9.818s\n\nOK\n"
   },
   "javascript_syntax": {
     "scripts/qvac-parse.mjs": {
@@ -27,13 +27,13 @@
     }
   },
   "source_sha256": {
-    "core.py": "4be81e1e019f61a6d5884059b0c64dc9ea9adf3dfbe9fdaf9e149055f917e2e1",
-    "server.py": "8576b4d7aa170974ce90683a3f855bc12219ee00cc69f6425539a8d6ce87cc1f",
-    "package.json": "938c3f8ced0950bf6dc6cacb70a0052140d37abb147a21b48867a3e504d02966",
-    "scripts/qvac-parse.mjs": "394813329779b2113f74149b4cdf44b7c0ca1e5a09a09ff2ccb9f4935941d81b",
-    "scripts/offline-smoke.mjs": "879c445c7402bb88aa82c346f74e4cda25b0a87c99eb79a8778777594b22ec84",
-    "scripts/windows-build08.ps1": "4b476293c848d60a9c7991b84e05a1d595a3f472c405f241b94e9da656f857db",
-    "tests/test_build08_safety.py": "eb7951140f10d06725d7c5e7f2b38f87b1701dca03273ce1bed67ce186b892b0"
+    "core.py": "c338c7d5d3ed608e9433c24c39ddf8697c557c7543fd692fc25013f812c37a11",
+    "server.py": "e424d81ff54904c55541d6e70ff90348ed6f3ba940beb314f152e9e25c1707a4",
+    "package.json": "22adb5cf3362b063246458058e6c9aa9d4c02bcc2d9ed3dc22786f2cf54f8ff7",
+    "scripts/qvac-parse.mjs": "089de72c0765ef61b19e0fe481c27e5e603791e6076e9adc71b5f6794db5e16a",
+    "scripts/offline-smoke.mjs": "bc00ffcfcb9307064b5d7ebc1925c33c23ed4a0357c683686f7377fedd61cba5",
+    "scripts/windows-build08.ps1": "459450766df8eb6b91fedd91a9d7c7e9dfee9fe02b9c93a7c426f408c7211c4c",
+    "tests/test_build08_safety.py": "d95d7780ed05e0621d3f1a5b6ea59770d19e8b94068131de9c26c18143ac1bc8"
   },
   "not_verified": [
     "QVAC model downloaded",

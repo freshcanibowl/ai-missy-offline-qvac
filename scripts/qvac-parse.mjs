@@ -2,6 +2,8 @@
 // Model output is untrusted. Server independently checks the original numeric text.
 import {loadModel, completion, unloadModel, close, LLAMA_3_2_1B_INST_Q4_0} from '@qvac/sdk';
 import {readFileSync} from 'node:fs';
+// Cold GPU init + model load can exceed the SDK's 30s worker handshake default.
+process.env.QVAC_RPC_INIT_TIMEOUT_MS ??= '300000';
 let id;
 try {
   const raw = process.argv[2] === '--stdin' ? readFileSync(0,'utf8') : (process.argv[2] || '{}');
@@ -15,8 +17,15 @@ INPUT: ${JSON.stringify(input.text)}`;
   if (['length','error','cancelled'].includes(result.stopReason)) throw Error('INCOMPLETE_GENERATION_'+result.stopReason);
   const answer = result.contentText?.trim();
   if (!answer) throw Error('EMPTY_QVAC_RESPONSE');
-  const fenced = answer.match(/^```(?:json)?\s*([\s\S]*?)\s*```$/i);
-  const parsed = JSON.parse(fenced ? fenced[1] : answer);
+  // Model may emit fenced markdown (with or without a closing fence) or prose around the JSON.
+  // Extract the first balanced JSON object; integrity still enforced by core.py envelope checks.
+  let candidate = answer;
+  const fenced = answer.match(/```(?:json)?\s*([\s\S]*?)(?:```|$)/i);
+  if (fenced && fenced[1].trim()) candidate = fenced[1];
+  const braceStart = candidate.indexOf('{');
+  const braceEnd = candidate.lastIndexOf('}');
+  const jsonText = (braceStart !== -1 && braceEnd > braceStart) ? candidate.slice(braceStart, braceEnd + 1) : candidate;
+  const parsed = JSON.parse(jsonText);
   console.log(JSON.stringify({engine:'QVAC_LOCAL',model:'LLAMA_3_2_1B_INST_Q4_0',latency_ms:Date.now()-start,stop_reason:result.stopReason||'unknown',parsed}));
 } catch (e) {
   console.error('QVAC_PARSE_FAILED: '+(e?.message || String(e)));
